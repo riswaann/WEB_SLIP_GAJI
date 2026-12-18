@@ -1,0 +1,81 @@
+WEB SLIP GAJI - VERSI LENGKAP AWAL
+
+Isi utama:
+- Proyek CodeIgniter 4 asli beserta vendor dan file konfigurasi bawaan.
+- Login dan Setup Admin pertama.
+- Dashboard hijau profesional dan sidebar kiri collapsible.
+- Master Lokasi, Koordinator, Toko, Jabatan, Karyawan, dan Komponen Gaji.
+- Nilai default komponen gaji per karyawan dengan masa berlaku.
+- Periode penggajian bulanan.
+- Pembuatan slip Draft massal dan individual.
+- Edit detail pendapatan, potongan, transaksi lain, dan saldo NSB informatif.
+- Perhitungan bruto, total potongan, dan gaji bersih.
+- Finalisasi, pembukaan kembali dengan alasan, dan riwayat perubahan.
+- Slip A4 portrait melalui cetak browser / Save as PDF.
+- Laporan penggajian dan ekspor CSV kompatibel Excel.
+- Pengaturan profil dan password Admin.
+- SQL database dan panduan instalasi/penggunaan.
+
+File bawaan yang dipertahankan:
+- .env (tidak ditampilkan ulang atau diganti dalam pengembangan ini)
+- composer.json dan composer.lock
+- vendor/
+- public/index.php, public/.htaccess, favicon dan robots.txt
+- Config bawaan lain yang tidak perlu diubah
+
+File utama yang diubah untuk mengaktifkan aplikasi:
+- app/Config/Routes.php
+- app/Config/Filters.php
+- app/Config/App.php (timezone Asia/Jayapura)
+- app/Controllers/BaseController.php dan Home.php
+
+Pengujian yang berhasil di lingkungan pembuatan:
+- 80 file PHP lulus php -l.
+- JavaScript lulus node --check.
+- 30 route CodeIgniter terdaftar melalui CLI.
+
+Batasan pengujian:
+Lingkungan pembuatan tidak menyediakan ekstensi PHP mbstring, intl, mysqli, dan tidak menjalankan MySQL Server. Karena itu, koneksi database, proses transaksi MySQL, dan pengujian browser langsung belum dapat diverifikasi di sini. Aktifkan ekstensi tersebut dan jalankan daftar pengujian di docs/DAFTAR_PENGUJIAN.md pada komputer lokal sebelum penggunaan produksi.
+
+Catatan operasional:
+- Impor db_slip_gaji.sql terlebih dahulu.
+- Buat Admin pertama dari halaman Setup.
+- Petakan setiap Toko ke Lokasi yang benar sebelum finalisasi slip.
+- Isi nilai default setiap karyawan; SQL tidak menebak nominal default dari contoh slip.
+- Formula tarif PPh21/BPJS belum otomatis; nominal dimasukkan berdasarkan kebijakan/ketentuan yang diverifikasi.
+- PDP tidak dimasukkan; saldo NSB disimpan sebagai informasi tersendiri.
+
+
+PENYEDERHANAAN PENGELOLAAN (PEMBARUAN)
+- Halaman Default Gaji Karyawan ditambah matriks massal: satu baris per karyawan dan satu kolom per komponen.
+- Admin dapat mengisi banyak nilai default dalam satu kali penyimpanan; kolom kosong dilewati dan nilai 0 disimpan sebagai nol.
+- Nilai default lama tetap dipertahankan sebagai riwayat; perubahan nilai efektif baru menutup nilai sebelumnya pada hari sebelum tanggal berlaku.
+- Penambahan route POST default-gaji/simpan-massal.
+- Halaman proses penggajian diperjelas sebagai alur otomatis massal/individual; slip periode yang sudah ada tetap dilewati.
+
+- Ditambahkan import data karyawan CSV dengan template unduhan. Import menggunakan nama_jabatan dan kode_toko untuk mencocokkan master, menambahkan data baru, dan melewati NIK yang sudah ada agar tidak menimpa data secara tidak sengaja.
+- Halaman import menampilkan jumlah master jabatan/toko aktif dan validasi data wajib, PTKP, relasi jabatan/toko, dan format tanggal.
+
+
+PENYEDERHANAAN PENGELOLAAN (PEMBARUAN)
+- Halaman Default Gaji Karyawan ditambah matriks massal: satu baris per karyawan dan satu kolom per komponen.
+- Admin dapat mengisi banyak nilai default dalam satu kali penyimpanan; kolom kosong dilewati dan nilai 0 disimpan sebagai nol.
+- Nilai default lama tetap dipertahankan sebagai riwayat; perubahan nilai efektif baru menutup nilai sebelumnya pada hari sebelum tanggal berlaku.
+- Penambahan route POST default-gaji/simpan-massal.
+- Halaman proses penggajian diperjelas sebagai alur otomatis massal/individual; slip periode yang sudah ada tetap dilewati.
+
+
+PENYEMPURNAAN OPERASIONAL (12 DESEMBER 2026)
+- Penyimpanan rincian Draft dan audit perubahan kini berada dalam satu transaksi database.
+- Finalisasi slip menyimpan snapshot penempatan terbaru, hasil perhitungan, status FINAL, dan riwayat secara atomik. Kegagalan di tengah proses akan membatalkan seluruh perubahan.
+- Pembukaan kembali slip dan penghapusan Draft kini memeriksa hasil transaksi dan membatalkan perubahan jika operasi database gagal.
+- Riwayat perubahan disiapkan oleh Controller, bukan melakukan query database langsung di View.
+- Dashboard dan halaman Data Toko memberi peringatan untuk Toko aktif yang belum dipetakan ke Lokasi.
+- Pemeriksaan statis PHP dilakukan ulang; pengujian integrasi tetap perlu dijalankan di komputer yang memiliki ekstensi PHP intl, mbstring, mysqli dan MySQL Server.
+
+
+PENYEMPURNAAN KEAMANAN CACHE (12 DESEMBER 2026)
+- Page cache global dinonaktifkan karena aplikasi menampilkan data pribadi karyawan dan nominal gaji berdasarkan sesi Admin.
+- BaseController mengirim header Cache-Control no-store/no-cache, Pragma no-cache, dan Expires 0.
+- Ditambahkan tools/check_environment.php untuk memeriksa versi PHP, ekstensi, vendor, .env, writable, dan SQL tanpa menampilkan kredensial.
+- Pemeriksaan runtime tetap perlu dilakukan pada PC lokal setelah ekstensi PHP dan MySQL tersedia.
